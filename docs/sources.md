@@ -52,6 +52,30 @@ Limits:
 - A split adds shares at no cost; a reverse split, a spin-off or a merger whose other side is missing are approximations (rewards, or a sale for nothing). A dividend Trade Republic books again cancels its first booking when both are in the export; otherwise the reversal is a withdrawal.
 - Stocks and ETFs are priced from justETF by ISIN (Yahoo Finance as a fallback); a security neither knows is valued at its last trade.
 
+## Trading 212 (beta)
+
+Invest and Stocks ISA accounts through Trading 212's official API (itself in beta), with a key that has only the read permissions (account, portfolio, order, dividend and transaction history, metadata). Filled orders become trades with their charges (stamp duty, French transaction tax, currency conversion fee) as fees; dividends, deposits, withdrawals, fees and interest on cash follow; positions are matched by ISIN. Trading 212 gives every value in the account's currency and does not let Fundarr see a key's permissions, so make sure order placement is off. CFD accounts are not offered by the API. Not yet checked against a real account.
+
+## Bybit (beta)
+
+The Unified Trading account's transaction log and every deposit and withdrawal, with a Read-Only key: spot trades and converts, interest, bonuses and airdrops, derivatives profit and loss (as a reward or a fee), deposits and withdrawals with their network, transaction hash and fee. The Unified and Funding accounts count as one: transfers between them are not activities. Bybit keeps 2 years of history, so anything older shows as a correction. Coins placed in Earn and the Funding account's own trades (P2P, some converts) are not read either. Fundarr refuses a key that is not read-only. Not yet checked against a real account.
+
+## KuCoin (beta)
+
+The account ledger with a read-only key (only the "General" permission; Fundarr refuses a key that can trade, transfer or withdraw): trades and conversions, deposits and withdrawals with their transaction hash when KuCoin's deposit and withdrawal lists give it, transfers to and from sub-accounts, bonuses, airdrops, rebates and staking profits. Moves between your own KuCoin accounts (funding, trading, margin) and into or out of Earn are not activities. KuCoin's API only reaches back one year, a day at a time, so the first sync makes about 365 calls; anything older shows up as a correction. Not read: the high-frequency trading account's own ledger, Earn and staking positions, futures. Not yet checked against a real account.
+
+## Bitget (beta)
+
+The spot account's bills since 2018, with a read-only key (API key, secret key and passphrase; choose "Read-only"): trades and converts, deposits and withdrawals (with chain and transaction hash when Bitget gives them), Earn interest, airdrops and rebates. The spot account and Earn count as one account: moves between them are not activities, and Earn holdings are part of the balance. Fundarr refuses a key that can trade, transfer or withdraw. Futures, copy trading, bots and sub-accounts are not read: coins moved there show up as a correction. Not yet checked against a real account.
+
+## Gemini (beta)
+
+Trades, deposits, withdrawals, rewards and staking interest, with an account-scoped key that has only the **Auditor** role (read-only); Fundarr refuses a key with the Trader or Fund Manager role. Gemini lists trades one pair at a time, so Fundarr reads the pairs of every currency the account holds, moved in or out, or staked; a coin bought and sold again for a currency the account never held can be missed, and the balance check shows it. Staking deposits and redemptions are moves within Gemini, not activities. Not yet checked against a real account.
+
+## Crypto.com Exchange (beta)
+
+The Crypto.com Exchange (not the Crypto.com App, which has no API: only a CSV export), with a key that can only read ("Can Read", the default of a new key; leave trading and withdrawal off): spot trades with their fees, completed deposits and withdrawals (withdrawals with their hash). Crypto.com's API keeps only the last 6 months, so older history shows up as balance corrections, and it cannot tell Fundarr whether a key may trade or withdraw. Derivatives trades are not read. Not yet checked against a real account.
+
 ## Wallet
 
 A hardware wallet (Ledger, Trezor…) or a wallet app (MetaMask, Phantom, Trust Wallet, Exodus…), every account in one source. Pick the app for a step-by-step guide, then paste each key or address: Fundarr recognizes its blockchain and shows what the account holds before you save. Fundarr never needs a recovery phrase.

@@ -21,7 +21,7 @@
 
 Paid portfolio apps sell this sync. Fundarr is free, self-hosted, and your keys never leave your server.
 
-- **Sources**: Binance, OKX, Kraken, Coinbase, Bitpanda, Interactive Brokers, Trade Republic, and any wallet (Ledger, Trezor, MetaMask, Phantom…), all read-only.
+- **Sources**: Binance, OKX, Kraken, Coinbase, Bitpanda, Bybit, KuCoin, Bitget, Gemini, Crypto.com Exchange, Interactive Brokers, Trade Republic, Trading 212, and any wallet (Ledger, Trezor, MetaMask, Phantom…), all read-only.
 - **One checked history**: Fundarr replays it against the real balances, fills the gaps APIs leave, and pairs transfers between your accounts.
 - **Apps**: Wealthfolio and Ghostfolio receive it after every sync; Cairn, Koinly or your own app read it.
 
@@ -63,6 +63,12 @@ Just looking? Open the **[live demo](https://fundarr-demo.eriphe.com)** (made-up
 | **Bitpanda** | Crypto, stocks and ETFs, metals, savings plans. |
 | **Interactive Brokers** (beta) | Trades, dividends, cash, transfers and corporate actions through the official Flex Web Service. |
 | **Trade Republic** | Compte-titres, PEA and crypto: import the CSV export, or Connect (beta) and sync with one tap, approved in the app. |
+| **Trading 212** (beta) | Invest and Stocks ISA: trades with their charges, dividends, deposits, withdrawals and interest, through the official API. |
+| **Bybit** (beta) | The last 2 years: spot trades, converts, interest and bonuses, derivatives profit and loss, deposits and withdrawals. |
+| **KuCoin** (beta) | The last year of the ledger: trades, conversions, deposits and withdrawals, sub-account transfers, bonuses and staking profits. |
+| **Bitget** (beta) | Spot trades, converts, deposits, withdrawals and Earn interest since 2018. |
+| **Gemini** (beta) | Trades, deposits, withdrawals, rewards and staking interest, with a read-only Auditor key. |
+| **Crypto.com Exchange** (beta) | Spot trades, deposits and withdrawals of the last 6 months (the Exchange, not the App). |
 | **Wallet** | Bitcoin, Litecoin, Dogecoin, Bitcoin Cash, Ethereum and EVM chains, Solana, Tron, Cardano, XRP. Paste a public key or an address, never a recovery phrase. |
 
 Details and limits per platform: [docs/sources.md](docs/sources.md).
