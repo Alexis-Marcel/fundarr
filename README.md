@@ -73,7 +73,7 @@ Details and limits per platform: [docs/sources.md](docs/sources.md).
 |---|---|
 | [Wealthfolio](https://wealthfolio.app) | Fundarr sends new activities after every sync, through Wealthfolio's MCP endpoint (`WF_MCP_ENABLED=true` and an access token). |
 | [Ghostfolio](https://ghostfol.io) | Fundarr sends new activities through its import API, with your security token. |
-| [Cairn](https://github.com/Alexis-Marcel/cairn) | Reads Fundarr: where your crypto stands, its progress, and the French tax form 2086. |
+| [Cairn](https://github.com/Alexis-Marcel/cairn) | Reads Fundarr: where your crypto stands, its progress, and the French tax forms it computes. |
 | Koinly, spreadsheets | Download the history as CSV (**Settings → Export**), in Fundarr's or Koinly's format. |
 | **Your own app** | Reads the API with a token. |
 
@@ -85,7 +85,7 @@ Details and limits per platform: [docs/sources.md](docs/sources.md).
 curl -H "Authorization: Bearer fdr_…" http://localhost:9494/api/v1/portfolio
 ```
 
-The read API serves every activity, the holdings, the portfolio and its history, and the French 2086 form, already computed. An app with its own database stays in sync through a changes feed (`/api/v1/changes`, with an optional notification), and a Go app can reuse Fundarr's cost, portfolio and tax code (`pkg/`). Develop against the demo (`FUNDARR_DEMO=1`, token `fdr_demo`). Start with [Build an app](docs/build-an-app.md); the full contract is in [api.md](docs/api.md) and [openapi.yaml](docs/openapi.yaml). Cairn is a complete example.
+The read API serves every activity, the holdings, the portfolio and its history. An app with its own database stays in sync through a changes feed (`/api/v1/changes`, with an optional notification), and a Go app can reuse Fundarr's cost and portfolio code (`pkg/`). Develop against the demo (`FUNDARR_DEMO=1`, token `fdr_demo`). Start with [Build an app](docs/build-an-app.md); the full contract is in [api.md](docs/api.md) and [openapi.yaml](docs/openapi.yaml). Cairn is a complete example.
 
 ## What Fundarr does
 

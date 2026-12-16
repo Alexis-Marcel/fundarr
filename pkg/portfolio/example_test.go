@@ -52,7 +52,7 @@ func prices(a model.Asset, at time.Time) (decimal.Decimal, bool) {
 }
 
 // An app keeps its own copy from the changes feed, then computes the
-// portfolio and the French 2086 form with Fundarr's code.
+// portfolio with Fundarr's code.
 func Example() {
 	copy := api.Copy{}
 	for _, raw := range []string{page1, page2} {
@@ -70,14 +70,7 @@ func Example() {
 		fmt.Println(h.Asset, h.Qty, "on", len(h.Sources), "source(s)")
 	}
 
-	tax := portfolio.TaxFR(acts, transfers, prices, 2025, false)
-	for _, d := range tax.Disposals {
-		fmt.Println("2086:", d.Sold.Qty, d.Sold.Asset, "sold", d.Price.StringFixed(2), "gain", d.Gain.StringFixed(2))
-	}
-	fmt.Println("tax", tax.Tax.StringFixed(2))
 	// Output:
 	// value 3000.00 cost 2000.00 realized 1000.00
 	// BTC 0.05 on 1 source(s)
-	// 2086: 0.05 BTC sold 3000.00 gain 1000.00
-	// tax 314.00
 }

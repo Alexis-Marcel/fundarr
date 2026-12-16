@@ -218,24 +218,15 @@ paths:
   /api/v1/tax/fr:
     get:
       operationId: getTaxFR
-      summary: French tax on crypto disposals (formulaire 2086)
-      description: Always in EUR. Each disposal for money is one line of the form.
-      parameters:
-        - name: year
-          in: query
-          description: "Calendar year, 2009 to this year (default: last year)."
-          schema: { type: integer }
-        - name: rewards
-          in: query
-          description: "`income`: rewards, airdrops and outside deposits were taxed as income, so they add their value to the acquisition price."
-          schema: { type: string, enum: [income] }
+      deprecated: true
+      summary: Removed (the French 2086 form is no longer computed by Fundarr)
+      description: Always answers 410 Gone. Compute the form in your app from the history.
       responses:
-        "200":
-          description: The year's disposals and totals.
+        "410":
+          description: Removed.
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/TaxFR" }
-        "400": { $ref: "#/components/responses/BadRequest" }
+              schema: { $ref: "#/components/schemas/Error" }
         "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/v1/openapi.yaml:
@@ -443,43 +434,3 @@ components:
           type: array
           description: "Assets with no known price, counted at 0."
           items: { $ref: "#/components/schemas/Asset" }
-
-    TaxFR:
-      type: object
-      required: [year, currency, disposals, total, notes]
-      properties:
-        year: { type: integer }
-        currency: { type: string, const: EUR }
-        disposals:
-          type: array
-          items:
-            type: object
-            required: [time, source, asset, qty, price, fees, portfolio, acquisition, capitalShare, gain]
-            properties:
-              time: { type: string, format: date-time }
-              source:
-                type: object
-                required: [id, name]
-                properties:
-                  id: { type: string }
-                  name: { type: string }
-              asset: { $ref: "#/components/schemas/Asset" }
-              qty: { $ref: "#/components/schemas/Decimal" }
-              price: { $ref: "#/components/schemas/Money", description: "What was received (lines 213, 217)." }
-              fees: { $ref: "#/components/schemas/Money", description: "Line 214." }
-              portfolio: { $ref: "#/components/schemas/Money", description: "Value of all the crypto held just before (line 212)." }
-              acquisition: { $ref: "#/components/schemas/Money", description: "Acquisition price not used yet (line 223)." }
-              capitalShare: { $ref: "#/components/schemas/Money", description: "acquisition × price / portfolio (the next lines' 221)." }
-              gain: { $ref: "#/components/schemas/Money", description: "Line 224." }
-        total:
-          type: object
-          required: [disposals, gain, exempt, tax, rate]
-          properties:
-            disposals: { $ref: "#/components/schemas/Money" }
-            gain: { $ref: "#/components/schemas/Money" }
-            exempt: { type: boolean, description: "The year's disposals total 305 € or less." }
-            tax: { $ref: "#/components/schemas/Money", description: "An estimate." }
-            rate: { type: string, examples: ["0.314"] }
-        notes:
-          type: array
-          items: { type: string }

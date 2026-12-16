@@ -30,7 +30,6 @@ The main routes:
 |---|---|
 | `GET /api/v1/portfolio` | Value, money invested, gains, each asset and where it is held |
 | `GET /api/v1/portfolio/history?step=month` | Value and invested over time, for a chart |
-| `GET /api/v1/tax/fr?year=2025` | The French 2086 form, line by line |
 | `GET /api/v1/activities` | Every activity, paged |
 
 The whole API is described in [`openapi.yaml`](openapi.yaml) (also served at `/api/v1/openapi.yaml`), to generate a client; [api.md](api.md) explains what the figures mean.
@@ -60,13 +59,13 @@ Costs are not in the feed: they depend on prices and on the currency, not only o
 
 ## Compute it yourself (Go)
 
-Fundarr's own code is importable, so a Go app can work out costs, the portfolio and the 2086 form from its copy, with its own rules on top:
+Fundarr's own code is importable, so a Go app can work out costs and the portfolio from its copy, with its own rules on top:
 
 | Package | |
 |---|---|
 | `github.com/Alexis-Marcel/fundarr/pkg/api` | The API's JSON types (`Activity`, `Changes`), `Copy.Apply` for the feed, `Ledger` for the rest |
 | `github.com/Alexis-Marcel/fundarr/pkg/model` | Activities; `Books` and `Costs` (average cost per source, transfers at cost), `PairTransfers` |
-| `github.com/Alexis-Marcel/fundarr/pkg/portfolio` | `Now`, `History`, `TaxFR` (2086), given a price function |
+| `github.com/Alexis-Marcel/fundarr/pkg/portfolio` | `Now`, `History`, given a price function |
 | `github.com/Alexis-Marcel/fundarr/pkg/price` | Daily prices from Binance, OKX and the ECB, no key; `UnitPrice` plugs it into `portfolio` |
 
 ```go
@@ -74,11 +73,11 @@ copy := api.Copy{}
 copy.Apply(page) // each page of /api/v1/changes
 acts, transfers := copy.Ledger()
 prices := price.New(nil, http.DefaultClient).UnitPrice(ctx, "EUR")
-tax := portfolio.TaxFR(acts, transfers, prices, 2025, false)
+now := portfolio.Now(acts, transfers, prices, time.Now())
 ```
 
 A full example is in [`pkg/portfolio/example_test.go`](../pkg/portfolio/example_test.go). These packages follow Fundarr's versions; anything under `internal/` is not for apps.
 
 ## A full example
 
-[Cairn](https://github.com/Alexis-Marcel/cairn) is a small app built this way: a portfolio dashboard and the 2086 form, a Go server holding the token and a React UI.
+[Cairn](https://github.com/Alexis-Marcel/cairn) is a small app built this way: a portfolio dashboard and the French tax forms it computes itself, a Go server holding the token and a React UI.

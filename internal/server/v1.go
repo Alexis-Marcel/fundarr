@@ -306,59 +306,12 @@ func (s *Server) v1History(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, map[string]any{"currency": ccy, "points": out, "unpriced": assets(unpriced)})
 }
 
-// GET /api/v1/tax/fr?year=&rewards=income: the year's formulaire 2086.
-func (s *Server) v1TaxFR(w http.ResponseWriter, r *http.Request) {
-	ctx := r.Context()
-	q := r.URL.Query()
-	now := s.eng.Now().UTC()
-	year := atoi(q.Get("year"), now.Year()-1)
-	if year < 2009 || year > now.Year() {
-		writeErr(w, 400, "year: 2009 to "+strconv.Itoa(now.Year()))
-		return
-	}
-	rewards := q.Get("rewards")
-	if rewards != "" && rewards != "income" {
-		writeErr(w, 400, "rewards: income, or leave it out")
-		return
-	}
-	l, err := s.eng.Ledger(ctx)
-	if err != nil {
-		writeErr(w, 500, err.Error())
-		return
-	}
-	srcs := s.sourceMap(ctx)
-	pctx, cancel := context.WithTimeout(ctx, priceWait)
-	defer cancel()
-	t := portfolio.TaxFR(l.Acts, l.In, s.eng.UnitPrice(pctx, "EUR"), year, rewards == "income")
-	type src struct {
-		ID   string `json:"id"`
-		Name string `json:"name"`
-	}
-	type line struct {
-		Time         time.Time   `json:"time"`
-		Source       src         `json:"source"`
-		Asset        model.Asset `json:"asset"`
-		Qty          string      `json:"qty"`
-		Price        string      `json:"price"`
-		Fees         string      `json:"fees"`
-		Portfolio    string      `json:"portfolio"`
-		Acquisition  string      `json:"acquisition"`
-		CapitalShare string      `json:"capitalShare"`
-		Gain         string      `json:"gain"`
-	}
-	lines := []line{}
-	for _, d := range t.Disposals {
-		lines = append(lines, line{d.Time.UTC(), src{d.Source, srcs[d.Source].Name}, d.Sold.Asset, d.Sold.Qty.String(),
-			money(d.Price), money(d.Fees), money(d.Portfolio), money(d.Acquisition), money(d.CapitalShare), money(d.Gain)})
-	}
-	writeJSON(w, map[string]any{
-		"year":      t.Year,
-		"currency":  "EUR",
-		"disposals": lines,
-		"total": map[string]any{"disposals": money(t.Total), "gain": money(t.Gain), "exempt": t.Exempt,
-			"tax": money(t.Tax), "rate": t.Rate.StringFixed(3)},
-		"notes": t.Notes,
-	})
+// GET /api/v1/tax/fr: removed. Fundarr collects and checks the history;
+// computing a tax form is the reading app's job (Cairn has its own). The
+// route stays to say so, instead of a 404 that looks like a typo.
+func (s *Server) v1TaxFRGone(w http.ResponseWriter, r *http.Request) {
+	writeErr(w, http.StatusGone, "the French 2086 form is no longer computed by Fundarr: "+
+		"read the history (/api/v1/activities or /api/v1/changes) and compute it in your app, as Cairn does")
 }
 
 // GET /api/v1/activities.csv?format=fundarr|koinly&source=…

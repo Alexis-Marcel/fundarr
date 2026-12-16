@@ -1,7 +1,6 @@
 // Package portfolio values the crypto and securities held across every
 // source: what they are worth, what went into them and what they gained,
-// now and day by day, and the French tax on crypto disposals (formulaire
-// 2086, crypto only). Fiat is left out; stablecoins count as crypto. See
+// now and day by day. Fiat is left out; stablecoins count as crypto. See
 // docs/api.md.
 //
 // Every function takes the whole history, and the transfers between your

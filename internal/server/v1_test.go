@@ -125,13 +125,6 @@ func TestDemo(t *testing.T) {
 	if code := get("/api/v1/portfolio/history?step=month", &h); code != 200 || len(h.Points) < 40 {
 		t.Fatalf("history %d %d", code, len(h.Points))
 	}
-	var tax struct {
-		Disposals []any
-		Total     struct{ Exempt bool }
-	}
-	if code := get("/api/v1/tax/fr?year=2024", &tax); code != 200 || len(tax.Disposals) == 0 || tax.Total.Exempt {
-		t.Fatalf("tax %d %+v", code, tax)
-	}
 	var holdings []struct{ Balances []any }
 	if code := get("/api/v1/holdings", &holdings); code != 200 || len(holdings) != 4 || len(holdings[0].Balances) == 0 {
 		t.Fatalf("holdings %d %+v", code, holdings)

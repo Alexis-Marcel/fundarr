@@ -152,7 +152,7 @@ func (s *Server) routes() {
 	read("GET /api/v1/holdings", s.v1Holdings)
 	read("GET /api/v1/portfolio", s.v1Portfolio)
 	read("GET /api/v1/portfolio/history", s.v1History)
-	read("GET /api/v1/tax/fr", s.v1TaxFR)
+	read("GET /api/v1/tax/fr", s.v1TaxFRGone)
 	api("PUT /api/settings", s.putSettings)
 	m.HandleFunc("/", s.static)
 }

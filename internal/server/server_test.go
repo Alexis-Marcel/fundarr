@@ -675,42 +675,10 @@ func TestPortfolioAPI(t *testing.T) {
 		t.Fatalf("too many points %d", code)
 	}
 
-	var tx struct {
-		Year      int    `json:"year"`
-		Currency  string `json:"currency"`
-		Disposals []struct {
-			Source                                                       struct{ ID, Name string } `json:"source"`
-			Asset                                                        model.Asset               `json:"asset"`
-			Qty, Price, Fees, Portfolio, Acquisition, CapitalShare, Gain string
-		} `json:"disposals"`
-		Total struct {
-			Disposals, Gain, Tax, Rate string
-			Exempt                     bool
-		} `json:"total"`
-		Notes []string `json:"notes"`
-	}
-	if code := get("/api/v1/tax/fr?year=2025", &tx); code != 200 || tx.Year != 2025 || tx.Currency != "EUR" || len(tx.Disposals) != 1 {
-		t.Fatalf("tax %d %+v", code, tx)
-	}
-	// The deposited BTC counts for 0: the whole price is a gain.
-	d := tx.Disposals[0]
-	if d.Source.Name != "T" || d.Qty != "0.1" || d.Price != "6000.00" || d.Fees != "1.00" || d.Portfolio != "50000.00" ||
-		d.Acquisition != "0.00" || d.CapitalShare != "0.00" || d.Gain != "5999.00" {
-		t.Fatalf("disposal %+v", d)
-	}
-	if tx.Total.Disposals != "6000.00" || tx.Total.Gain != "5999.00" || tx.Total.Exempt || tx.Total.Rate != "0.314" || tx.Total.Tax != "1883.69" || len(tx.Notes) == 0 {
-		t.Fatalf("total %+v", tx.Total)
-	}
-	// Taxed as income when received, it is worth 50000: 50000 × 6000 / 50000.
-	get("/api/v1/tax/fr?year=2025&rewards=income", &tx)
-	if d := tx.Disposals[0]; d.Acquisition != "50000.00" || d.CapitalShare != "6000.00" || d.Gain != "-1.00" || tx.Total.Tax != "0.00" {
-		t.Fatalf("income %+v", tx)
-	}
-	if code := get("/api/v1/tax/fr?year=1990", nil); code != 400 {
-		t.Fatalf("bad year %d", code)
-	}
-	if code := get("/api/v1/tax/fr?rewards=maybe", nil); code != 400 {
-		t.Fatalf("bad rewards %d", code)
+	// The 2086 is no longer computed here: the route says where it went.
+	var gone struct{ Error string }
+	if code := get("/api/v1/tax/fr?year=2025", &gone); code != 410 || !strings.Contains(gone.Error, "2086") {
+		t.Fatalf("tax %d %+v", code, gone)
 	}
 	req, _ := http.NewRequest("GET", ts.URL+"/api/v1/portfolio", nil)
 	if r, _ := http.DefaultClient.Do(req); r.StatusCode != 401 {

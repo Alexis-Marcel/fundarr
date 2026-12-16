@@ -177,93 +177,6 @@ func TestHistory(t *testing.T) {
 	}
 }
 
-// The worked 2086 example, every line by hand.
-//
-// Acquisition: 20000 € + 20 € fee for 1 BTC = 20020 (the ETH deposited and
-// the rewards count for 0; the BTC → ETH swap is not taxable).
-//
-// 1st disposal, 2025-02-01: 0.25 BTC for 10000 €, 10 € fee.
-// Portfolio: 0.5 BTC × 40000 + 12 ETH × 2000 (+ 100 XYZ, no price) = 44000.
-// Capital share: 20020 × 10000 / 44000 = 4550. Gain: 10000 − 10 − 4550 = 5440.
-//
-// ETH → USDT (2025-03-01) and the move to the Ledger: not taxable.
-//
-// 2nd disposal, 2025-07-01: 5000 USDT for 4500 €, fee 5 USDT (4.50 €).
-// Portfolio: 0.25 BTC × 60000 + 7 ETH × 3000 + 10000 USDT × 0.9 = 45000.
-// Acquisition: 20020 − 4550 = 15470. Capital share: 15470 × 4500 / 45000 = 1547.
-// Gain: 4500 − 4.50 − 1547 = 2948.50.
-//
-// Year: disposals 14500, gain 8388.50, tax 8388.50 × 31.4 % = 2633.99.
-func TestTaxFR(t *testing.T) {
-	acts, in := history()
-	tx := TaxFR(acts, in, fake, 2025, false)
-	if len(tx.Disposals) != 2 {
-		t.Fatalf("disposals %+v", tx.Disposals)
-	}
-	d := tx.Disposals[0]
-	if d.Source != "binance" || d.Sold.Asset.Symbol != "BTC" || d.Sold.Qty.String() != "0.25" {
-		t.Errorf("first %+v", d)
-	}
-	eq(t, "1 price", d.Price, "10000")
-	eq(t, "1 fees", d.Fees, "10")
-	eq(t, "1 portfolio", d.Portfolio, "44000")
-	eq(t, "1 acquisition", d.Acquisition, "20020")
-	eq(t, "1 capital share", d.CapitalShare, "4550")
-	eq(t, "1 gain", d.Gain, "5440")
-	d = tx.Disposals[1]
-	if d.Sold.Asset.Symbol != "USDT" {
-		t.Errorf("second %+v", d)
-	}
-	eq(t, "2 price", d.Price, "4500")
-	eq(t, "2 fees", d.Fees, "4.5")
-	eq(t, "2 portfolio", d.Portfolio, "45000")
-	eq(t, "2 acquisition", d.Acquisition, "15470")
-	eq(t, "2 capital share", d.CapitalShare, "1547")
-	eq(t, "2 gain", d.Gain, "2948.5")
-	eq(t, "total", tx.Total, "14500")
-	eq(t, "gain", tx.Gain, "8388.5")
-	eq(t, "rate", tx.Rate, "0.314")
-	eq(t, "tax", tx.Tax, "2633.99")
-	if tx.Exempt {
-		t.Error("not exempt")
-	}
-	if last := tx.Notes[len(tx.Notes)-1]; last != "No price for XYZ: counted at 0." {
-		t.Errorf("notes %q", tx.Notes)
-	}
-
-	// Taxed as income, the deposit (2000) and the ETH reward (3000) join the
-	// acquisition: 25020 × 10000 / 44000 = 5686.36.
-	tx = TaxFR(acts, in, fake, 2025, true)
-	eq(t, "income acquisition", tx.Disposals[0].Acquisition, "25020")
-	eq(t, "income capital share", tx.Disposals[0].CapitalShare, "5686.36")
-	eq(t, "income gain", tx.Disposals[0].Gain, "4303.64")
-
-	// 2024: nothing sold for money.
-	tx = TaxFR(acts, in, fake, 2024, false)
-	if len(tx.Disposals) != 0 || !tx.Exempt || !tx.Tax.IsZero() || !tx.Rate.Equal(decimal.RequireFromString("0.3")) {
-		t.Errorf("2024 %+v", tx)
-	}
-}
-
-func TestTaxFRThresholdAndLaterYear(t *testing.T) {
-	acts := []model.Activity{
-		act("b", "s", "2025-01-10", model.Trade, model.Buy, amt("BTC", "1"), amt("EUR", "20000"), nil),
-		act("s1", "s", "2025-06-10", model.Trade, model.Sell, amt("BTC", "0.005"), amt("EUR", "300"), nil),
-		act("s2", "s", "2026-02-10", model.Trade, model.Sell, amt("BTC", "0.1"), amt("EUR", "4000"), nil),
-	}
-	tx := TaxFR(acts, nil, fake, 2025, false)
-	if !tx.Exempt || !tx.Tax.IsZero() || !tx.Gain.IsPositive() {
-		t.Fatalf("300 € in the year: exempt, gain still shown %+v", tx)
-	}
-	// The exempt sale still used its fraction of capital: 20000 × 300 / 60000
-	// (1 BTC at 60000) = 100, so 19900 remain.
-	tx = TaxFR(acts, nil, fake, 2026, false)
-	eq(t, "acquisition after", tx.Disposals[0].Acquisition, "19900")
-	// Portfolio 0.995 × 60000 = 59700: 19900 × 4000 / 59700 = 1333.33.
-	eq(t, "capital share", tx.Disposals[0].CapitalShare, "1333.33")
-	eq(t, "gain", tx.Disposals[0].Gain, "2666.67")
-}
-
 // A few thousand activities over ten years answer quickly, and each asset
 // and day is priced once.
 func TestLargeHistory(t *testing.T) {
@@ -293,9 +206,6 @@ func TestLargeHistory(t *testing.T) {
 		t.Errorf("asked %d prices for %d days", asked, len(points))
 	}
 	Now(acts, nil, fake, end)
-	if tx := TaxFR(acts, nil, fake, 2025, false); len(tx.Disposals) == 0 {
-		t.Error("no disposals")
-	}
 }
 
 // Securities count like crypto in the portfolio (not in the 2086); one
@@ -338,9 +248,5 @@ func TestSecurities(t *testing.T) {
 	}
 	if First(acts) != date("2024-01-10") {
 		t.Fatalf("first %s", First(acts))
-	}
-	// The 2086 leaves securities out.
-	if tax := TaxFR(acts, nil, price, 2024, false); len(tax.Disposals) != 0 {
-		t.Fatalf("2086 %+v", tax.Disposals)
 	}
 }
