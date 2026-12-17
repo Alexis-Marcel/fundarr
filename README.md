@@ -21,7 +21,7 @@
 
 Paid portfolio apps sell this sync. Fundarr is free, self-hosted, and your keys never leave your server.
 
-- **Sources**: Binance, OKX, Kraken, Coinbase, Bitpanda, Interactive Brokers, Trade Republic, and any wallet (Ledger, Trezor, MetaMask, Phantom…), all read-only.
+- **Sources**: Binance, OKX, Kraken, Coinbase, Bitpanda, Bybit, KuCoin, Bitget, Gemini, Crypto.com Exchange, Interactive Brokers, Trade Republic, Trading 212, and any wallet (Ledger, Trezor, MetaMask, Phantom…), all read-only.
 - **One checked history**: Fundarr replays it against the real balances, fills the gaps APIs leave, and pairs transfers between your accounts.
 - **Apps**: Wealthfolio and Ghostfolio receive it after every sync; Cairn, Koinly or your own app read it.
 
@@ -63,6 +63,12 @@ Just looking? Open the **[live demo](https://fundarr-demo.eriphe.com)** (made-up
 | **Bitpanda** | Crypto, stocks and ETFs, metals, savings plans. |
 | **Interactive Brokers** (beta) | Trades, dividends, cash, transfers and corporate actions through the official Flex Web Service. |
 | **Trade Republic** | Compte-titres, PEA and crypto: import the CSV export, or Connect (beta) and sync with one tap, approved in the app. |
+| **Trading 212** (beta) | Invest and Stocks ISA: trades with their charges, dividends, deposits, withdrawals and interest, through the official API. |
+| **Bybit** (beta) | The last 2 years: spot trades, converts, interest and bonuses, derivatives profit and loss, deposits and withdrawals. |
+| **KuCoin** (beta) | The last year of the ledger: trades, conversions, deposits and withdrawals, sub-account transfers, bonuses and staking profits. |
+| **Bitget** (beta) | Spot trades, converts, deposits, withdrawals and Earn interest since 2018. |
+| **Gemini** (beta) | Trades, deposits, withdrawals, rewards and staking interest, with a read-only Auditor key. |
+| **Crypto.com Exchange** (beta) | Spot trades, deposits and withdrawals of the last 6 months (the Exchange, not the App). |
 | **Wallet** | Bitcoin, Litecoin, Dogecoin, Bitcoin Cash, Ethereum and EVM chains, Solana, Tron, Cardano, XRP. Paste a public key or an address, never a recovery phrase. |
 
 Details and limits per platform: [docs/sources.md](docs/sources.md).
@@ -73,7 +79,7 @@ Details and limits per platform: [docs/sources.md](docs/sources.md).
 |---|---|
 | [Wealthfolio](https://wealthfolio.app) | Fundarr sends new activities after every sync, through Wealthfolio's MCP endpoint (`WF_MCP_ENABLED=true` and an access token). |
 | [Ghostfolio](https://ghostfol.io) | Fundarr sends new activities through its import API, with your security token. |
-| [Cairn](https://github.com/Alexis-Marcel/cairn) | Reads Fundarr: where your crypto stands, its progress, and the French tax form 2086. |
+| [Cairn](https://github.com/Alexis-Marcel/cairn) | Reads Fundarr: where your crypto stands, its progress, and the French tax forms it computes. |
 | Koinly, spreadsheets | Download the history as CSV (**Settings → Export**), in Fundarr's or Koinly's format. |
 | **Your own app** | Reads the API with a token. |
 
@@ -85,7 +91,7 @@ Details and limits per platform: [docs/sources.md](docs/sources.md).
 curl -H "Authorization: Bearer fdr_…" http://localhost:9494/api/v1/portfolio
 ```
 
-The read API serves every activity, the holdings, the portfolio and its history, and the French 2086 form, already computed. An app with its own database stays in sync through a changes feed (`/api/v1/changes`, with an optional notification), and a Go app can reuse Fundarr's cost, portfolio and tax code (`pkg/`). Develop against the demo (`FUNDARR_DEMO=1`, token `fdr_demo`). Start with [Build an app](docs/build-an-app.md); the full contract is in [api.md](docs/api.md) and [openapi.yaml](docs/openapi.yaml). Cairn is a complete example.
+The read API serves every activity, the holdings, the portfolio and its history. An app with its own database stays in sync through a changes feed (`/api/v1/changes`, with an optional notification), and a Go app can reuse Fundarr's cost and portfolio code (`pkg/`). Develop against the demo (`FUNDARR_DEMO=1`, token `fdr_demo`). Start with [Build an app](docs/build-an-app.md); the full contract is in [api.md](docs/api.md) and [openapi.yaml](docs/openapi.yaml). Cairn is a complete example.
 
 ## What Fundarr does
 

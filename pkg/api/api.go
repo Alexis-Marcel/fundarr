@@ -85,7 +85,7 @@ func (c Copy) Ledger() ([]model.Activity, map[string]string) {
 
 // Ledger returns the activities oldest first, and the transfers between
 // your own sources Fundarr paired, as a deposit's id → its withdrawal's id:
-// the two arguments of model.Books, portfolio.Now, History and TaxFR.
+// the two arguments of model.Books, portfolio.Now and History.
 func Ledger(list []Activity) ([]model.Activity, map[string]string) {
 	acts := make([]model.Activity, 0, len(list))
 	transfers := map[string]string{}

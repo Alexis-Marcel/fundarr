@@ -14,7 +14,7 @@ The routes are also described in [`openapi.yaml`](openapi.yaml), served at `GET 
 
 ## Stability
 
-`/api/v1` only grows: new routes and new fields may appear, and clients should ignore fields they don't know. Nothing is renamed or removed within v1; a breaking change would come as `/api/v2`, with v1 kept alongside for a while. The Go packages under `pkg/` follow [semver](https://semver.org) with the releases: before 1.0, a minor version (0.2) may break them, and its release notes say how.
+`/api/v1` only grows: new routes and new fields may appear, and clients should ignore fields they don't know. Nothing is renamed or removed within v1; a breaking change would come as `/api/v2`, with v1 kept alongside for a while. One exception, before 1.0: `GET /api/v1/tax/fr` was removed in 0.3 (it answers 410 Gone), because computing tax is the reading app's job, not the collector's. The Go packages under `pkg/` follow [semver](https://semver.org) with the releases: before 1.0, a minor version (0.2) may break them, and its release notes say how.
 
 ## `GET /api/v1/sources`
 
@@ -167,44 +167,6 @@ One point per step (end of day UTC), `from` and `to` as `YYYY-MM-DD` (default: f
 
 `value`: what was held that day was worth at that day's close. `invested`: cumulative, as defined above.
 
-### `GET /api/v1/tax/fr?year=2025&rewards=income`
+### `GET /api/v1/tax/fr` (removed)
 
-French tax on crypto disposals (article 150 VH bis du CGI, formulaire 2086), for one calendar year (default: last year), always in EUR. Only disposals for fiat money (or goods and services) are taxable events; crypto-to-crypto exchanges, stablecoins included, are not. Each disposal's gain is:
-
-```
-gain = price − fees − acquisition × price / portfolio
-```
-
-- `price`: what was received, in EUR; `fees`: the fees of that disposal (they reduce the gain, not the ratio);
-- `portfolio`: value of all the crypto held across every source just before the disposal (day's prices);
-- `acquisition`: total price paid for all crypto ever acquired with fiat money (fees included), minus the share of it already used by earlier disposals (the "fraction de capital initial" of each previous line). Crypto received for free (rewards, airdrops) or deposited from outside adds its value at reception only if `rewards=income` is passed (they were taxed as income); otherwise 0.
-
-```json
-{
-  "year": 2025,
-  "currency": "EUR",
-  "disposals": [
-    {
-      "time": "2025-04-02T09:12:00Z",
-      "source": { "id": "9b68…", "name": "Binance" },
-      "asset": { "kind": "crypto", "symbol": "BTC" },
-      "qty": "0.01",
-      "price": "850.00",
-      "fees": "1.20",
-      "portfolio": "12000.00",
-      "acquisition": "9000.00",
-      "capitalShare": "637.50",
-      "gain": "211.30"
-    }
-  ],
-  "total": { "disposals": "850.00", "gain": "211.30", "exempt": false, "tax": "66.35", "rate": "0.314" },
-  "notes": ["Disposals totalling 305 € or less in the year are exempt."]
-}
-```
-
-- Lines follow the 2086 form: `portfolio` (212), `price` (213, 217), `fees` (214), `acquisition` (223), `capitalShare` = acquisition × price / portfolio (the next lines' 221), `gain` (224). Amounts are rounded to the cent; the form takes whole euros.
-- Earlier disposals, of any year and even exempt ones, have already reduced `acquisition`.
-- `exempt`: the year's disposals total 305 € or less.
-- `gain`: the year's net gain or loss (lines 224 added up).
-- `tax`: `gain` (if positive, not exempt) × `rate` (flat tax: 12.8 % income tax and social charges), as an estimate: 0.30 for 2019–2024, 0.314 from 2025 income (CSG raised to 10.6 % by the LFSS 2026).
-- `notes`: what the figures assume (daily closing prices instead of the exact time, unpriced assets counted at 0…).
+Fundarr collects and checks your history; it no longer computes tax forms. This route now answers **410 Gone** with an `error` saying so. An app that showed the French 2086 form computes it from the history (`/api/v1/activities` or `/api/v1/changes`), as Cairn does.

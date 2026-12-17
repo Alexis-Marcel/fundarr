@@ -103,15 +103,6 @@ func TestSeed(t *testing.T) {
 		t.Fatalf("figures do not add up by %s: %+v", diff, p)
 	}
 
-	// 2023 has one small sale (exempt); later years are taxed.
-	if tx := portfolio.TaxFR(l.Acts, l.In, unit, 2023, false); len(tx.Disposals) != 1 || !tx.Exempt {
-		t.Fatalf("2023 %+v", tx)
-	}
-	for _, y := range []int{2024, 2025} {
-		if tx := portfolio.TaxFR(l.Acts, l.In, unit, y, false); len(tx.Disposals) < 2 || tx.Exempt || !tx.Gain.IsPositive() {
-			t.Fatalf("%d %+v", y, tx)
-		}
-	}
 	days := portfolio.Days(portfolio.First(l.Acts), now.Truncate(day), "month")
 	points, unpriced := portfolio.History(l.Acts, l.In, unit, days)
 	if len(points) < 40 || len(unpriced) > 0 || !points[len(points)-1].Value.Equal(p.Value) {
